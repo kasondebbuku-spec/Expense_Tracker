@@ -69,10 +69,17 @@ const reportService = {
         [user_id, from, to]
       ),
       pool.query(
-        `SELECT DATE_TRUNC('week', expense_date)::date AS week_start,
-                COALESCE(SUM(amount), 0) AS total
-         FROM expenses WHERE user_id = $1 AND expense_date BETWEEN $2 AND $3
-         GROUP BY week_start ORDER BY week_start`,
+        `SELECT w.week_start::date AS week_start, COALESCE(SUM(e.amount), 0) AS total
+         FROM generate_series(
+                DATE_TRUNC('week', $2::date)::date,
+                DATE_TRUNC('week', $3::date)::date,
+                '7 days'
+              ) AS w(week_start)
+         LEFT JOIN expenses e
+           ON e.user_id = $1
+           AND DATE_TRUNC('week', e.expense_date)::date = w.week_start::date
+           AND e.expense_date BETWEEN $2 AND $3
+         GROUP BY w.week_start ORDER BY w.week_start`,
         [user_id, from, to]
       ),
       pool.query(
