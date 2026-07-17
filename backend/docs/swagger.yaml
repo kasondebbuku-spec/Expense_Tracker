@@ -109,6 +109,80 @@ components:
           type: string
           format: date-time
 
+    BudgetRequest:
+      type: object
+      required: [category, year, month, amount]
+      properties:
+        category:
+          type: string
+          enum: [Food, Transport, Rent, Utilities, "Books & Supplies", Entertainment, Health, Savings, Other, Overall]
+        year:
+          type: integer
+          example: 2026
+        month:
+          type: integer
+          example: 7
+        amount:
+          type: number
+          example: 200.00
+
+    Budget:
+      type: object
+      properties:
+        budget_id:
+          type: integer
+        user_id:
+          type: integer
+        category:
+          type: string
+        year:
+          type: integer
+        month:
+          type: integer
+        amount:
+          type: number
+        created_at:
+          type: string
+          format: date-time
+
+    BudgetStatus:
+      type: object
+      properties:
+        year:
+          type: integer
+        month:
+          type: integer
+        overall:
+          type: object
+          nullable: true
+          properties:
+            budget:
+              type: number
+            spent:
+              type: number
+            remaining:
+              type: number
+            percent:
+              type: integer
+        by_category:
+          type: array
+          items:
+            type: object
+            properties:
+              category:
+                type: string
+              budget:
+                type: number
+                nullable: true
+              spent:
+                type: number
+              remaining:
+                type: number
+                nullable: true
+              percent:
+                type: integer
+                nullable: true
+
 paths:
   /health:
     get:
@@ -259,3 +333,89 @@ paths:
       responses:
         '200':
           description: Monthly summary
+
+  /api/budgets:
+    get:
+      summary: List budgets set for a given month
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: year
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: month
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of budgets
+    post:
+      summary: Set (create or update) a budget for a category/month, or 'Overall'
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetRequest'
+      responses:
+        '201':
+          description: Budget set
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Budget'
+
+  /api/budgets/status:
+    get:
+      summary: Budget vs actual spend for a given month
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: year
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: month
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Budget status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/BudgetStatus'
+
+  /api/budgets/{id}:
+    delete:
+      summary: Delete a budget
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Budget deleted

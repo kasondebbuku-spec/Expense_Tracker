@@ -13,6 +13,7 @@ const { errorHandler } = require('./app/middleware/errorHandler');
 const authRoutes    = require('./app/routes/authRoutes');
 const expenseRoutes = require('./app/routes/expenseRoutes');
 const reportRoutes  = require('./app/routes/reportRoutes');
+const budgetRoutes  = require('./app/routes/budgetRoutes');
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use('/api/auth',     authRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/reports',  reportRoutes);
+app.use('/api/budgets',  budgetRoutes);
 
 app.get('/docs.json', (req, res) => {
   res.json(swaggerDocument);

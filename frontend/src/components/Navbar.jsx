@@ -22,6 +22,9 @@ export default function Navbar() {
         <NavLink to="/expenses" className={({ isActive }) => (isActive ? 'active' : '')}>
           Expenses
         </NavLink>
+        <NavLink to="/budgets" className={({ isActive }) => (isActive ? 'active' : '')}>
+          Budgets
+        </NavLink>
       </div>
       <div className="navbar-user">
         <span>{user.full_name}</span>
