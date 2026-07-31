@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getWeeklyReport, getMonthlyReport } from '../api/reports';
+import { getBudgetStatus } from '../api/budgets';
 import CategoryBreakdown from '../components/CategoryBreakdown';
 import TrendChart from '../components/TrendChart';
+import BudgetProgress from '../components/BudgetProgress';
 
 const formatAmount = (amount) => `K${Number(amount).toFixed(2)}`;
 const toISODate = (d) => d.toISOString().slice(0, 10);
@@ -23,6 +26,9 @@ export default function DashboardPage() {
   const [monthly, setMonthly] = useState(null);
   const [monthlyLoading, setMonthlyLoading] = useState(true);
 
+  const [budgetStatus, setBudgetStatus] = useState(null);
+  const [budgetLoading, setBudgetLoading] = useState(true);
+
   useEffect(() => {
     setWeeklyLoading(true);
     getWeeklyReport(toISODate(weekAnchor))
@@ -35,6 +41,13 @@ export default function DashboardPage() {
     getMonthlyReport(monthCursor.year, monthCursor.month)
       .then(setMonthly)
       .finally(() => setMonthlyLoading(false));
+  }, [monthCursor]);
+
+  useEffect(() => {
+    setBudgetLoading(true);
+    getBudgetStatus(monthCursor.year, monthCursor.month)
+      .then(setBudgetStatus)
+      .finally(() => setBudgetLoading(false));
   }, [monthCursor]);
 
   const shiftWeek = (days) => {
@@ -123,6 +136,19 @@ export default function DashboardPage() {
             </>
           )}
         </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <h2>Budget status — {MONTH_NAMES[monthCursor.month - 1]} {monthCursor.year}</h2>
+          <Link to="/budgets" className="link">Manage budgets</Link>
+        </div>
+
+        {budgetLoading || !budgetStatus ? (
+          <p className="empty-state">Loading...</p>
+        ) : (
+          <BudgetProgress overall={budgetStatus.overall} byCategory={budgetStatus.by_category} />
+        )}
       </div>
     </div>
   );

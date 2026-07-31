@@ -87,6 +87,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.secondary { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
 button.danger { background: transparent; color: var(--danger); border: 1px solid var(--border); }
 button.link { background: none; color: var(--series-1); padding: 0; }
+a.link { color: var(--series-1); text-decoration: none; font-size: 14px; white-space: nowrap; }
+a.link:hover { text-decoration: underline; }
 
 input, select {
   font: inherit;
