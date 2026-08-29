@@ -1,7 +1,7 @@
-const formatAmount = (amount) => `K${Number(amount).toFixed(2)}`;
+import { formatAmount } from '../lib/format';
 
 const shortLabel = (dateStr) => {
-  const d = new Date(dateStr + 'T00:00:00');
+  const d = new Date(`${dateStr}T00:00:00`);
   return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' });
 };
 
@@ -13,22 +13,20 @@ export default function TrendChart({ data, labelKey = 'day' }) {
   const max = Math.max(...data.map((d) => Number(d.total)), 0.01);
 
   return (
-    <div>
-      {data.map((row) => (
-        <div className="bar-row" key={row[labelKey]}>
-          <span className="bar-label">{shortLabel(row[labelKey])}</span>
-          <span className="bar-track">
-            <span
-              className="bar-fill"
-              style={{
-                width: `${(Number(row.total) / max) * 100}%`,
-                background: 'var(--series-1)',
-              }}
-            />
-          </span>
-          <span className="bar-value">{formatAmount(row.total)}</span>
-        </div>
-      ))}
+    <div className="trend-chart" role="img" aria-label="Spending trend">
+      {data.map((row) => {
+        const value = Number(row.total);
+        const height = Math.max((value / max) * 100, value > 0 ? 6 : 0);
+        return (
+          <div className="trend-col" key={row[labelKey]} title={formatAmount(value)}>
+            <span className="trend-value">{value ? formatAmount(value) : ''}</span>
+            <span className="trend-track">
+              <span className="trend-fill" style={{ height: `${height}%` }} />
+            </span>
+            <span className="trend-label">{shortLabel(row[labelKey])}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }

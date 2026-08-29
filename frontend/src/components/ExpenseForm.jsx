@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { CATEGORIES } from '../api/expenses';
-
-const todayISO = () => new Date().toISOString().slice(0, 10);
+import { CATEGORIES } from '../lib/categories';
+import { todayISO } from '../lib/format';
 
 const emptyForm = {
   amount: '',
@@ -25,7 +24,7 @@ export default function ExpenseForm({ initialValue, onSubmit, onCancel }) {
     setSubmitting(true);
     try {
       await onSubmit({ ...form, amount: Number(form.amount) });
-      if (!initialValue) setForm(emptyForm);
+      if (!initialValue) setForm({ ...emptyForm, expense_date: todayISO() });
     } catch (err) {
       setError(err.response?.data?.message || 'Something went wrong');
     } finally {

@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { initials } from '../lib/format';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -13,8 +14,11 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="navbar">
-      <div className="navbar-brand">Expense Tracker</div>
+    <nav className="navbar" aria-label="Main">
+      <div className="navbar-brand">
+        <span className="navbar-mark" aria-hidden="true">L</span>
+        Ledger
+      </div>
       <div className="navbar-links">
         <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
           Dashboard
@@ -27,7 +31,10 @@ export default function Navbar() {
         </NavLink>
       </div>
       <div className="navbar-user">
-        <span>{user.full_name}</span>
+        <div className="navbar-user-row">
+          <span className="avatar" aria-hidden="true">{initials(user.full_name)}</span>
+          <span>{user.full_name}</span>
+        </div>
         <button onClick={handleLogout}>Log out</button>
       </div>
     </nav>

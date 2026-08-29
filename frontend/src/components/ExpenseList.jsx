@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import ExpenseForm from './ExpenseForm';
-
-const formatAmount = (amount) => `K${Number(amount).toFixed(2)}`;
+import { formatAmount, formatDate } from '../lib/format';
+import { CATEGORY_COLORS } from '../lib/categories';
 
 export default function ExpenseList({ expenses, onUpdate, onDelete }) {
   const [editingId, setEditingId] = useState(null);
@@ -43,8 +43,16 @@ export default function ExpenseList({ expenses, onUpdate, onDelete }) {
             </tr>
           ) : (
             <tr key={expense.expense_id}>
-              <td>{expense.expense_date}</td>
-              <td><span className="category-pill">{expense.category}</span></td>
+              <td>{formatDate(expense.expense_date)}</td>
+              <td>
+                <span className="category-pill">
+                  <span
+                    className="category-dot"
+                    style={{ background: CATEGORY_COLORS[expense.category] || 'var(--series-other)' }}
+                  />
+                  {expense.category}
+                </span>
+              </td>
               <td>{expense.description || '—'}</td>
               <td className="amount-cell">{formatAmount(expense.amount)}</td>
               <td className="row-actions">

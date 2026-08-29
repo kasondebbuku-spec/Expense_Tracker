@@ -25,42 +25,53 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-page">
-      <div className="auth-card">
-        <h1>Create your account</h1>
-        <p>Start tracking your spending in minutes.</p>
-        {error && <div className="form-error">{error}</div>}
-        <form onSubmit={handleSubmit}>
-          <label>
-            Full name
-            <input
-              value={form.full_name}
-              onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-              required
-            />
-          </label>
-          <label>
-            Username
-            <input
-              value={form.username}
-              onChange={(e) => setForm({ ...form, username: e.target.value })}
-              minLength={3}
-              required
-            />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              minLength={8}
-              required
-            />
-          </label>
-          <button type="submit" disabled={submitting}>Sign up</button>
-        </form>
-        <div className="auth-switch">
-          Already have an account? <Link to="/login">Log in</Link>
+      <section className="auth-hero">
+        <p className="eyebrow">Ledger</p>
+        <h1>Start a cleaner money habit.</h1>
+        <p>Create an account and log your first expense in under a minute.</p>
+      </section>
+      <div className="auth-panel">
+        <div className="auth-card">
+          <p className="eyebrow">New account</p>
+          <h1>Create your account</h1>
+          <p>Start tracking your spending in minutes.</p>
+          {error && <div className="form-error">{error}</div>}
+          <form onSubmit={handleSubmit}>
+            <label>
+              Full name
+              <input
+                value={form.full_name}
+                onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                autoComplete="name"
+                required
+              />
+            </label>
+            <label>
+              Username
+              <input
+                value={form.username}
+                onChange={(e) => setForm({ ...form, username: e.target.value })}
+                minLength={3}
+                autoComplete="username"
+                required
+              />
+            </label>
+            <label>
+              Password
+              <input
+                type="password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                minLength={8}
+                autoComplete="new-password"
+                required
+              />
+            </label>
+            <button type="submit" disabled={submitting}>Sign up</button>
+          </form>
+          <div className="auth-switch">
+            Already have an account? <Link to="/login">Log in</Link>
+          </div>
         </div>
       </div>
     </div>

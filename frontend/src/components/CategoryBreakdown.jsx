@@ -1,16 +1,5 @@
-const CATEGORY_COLORS = {
-  'Food': 'var(--series-1)',
-  'Transport': 'var(--series-2)',
-  'Rent': 'var(--series-3)',
-  'Utilities': 'var(--series-4)',
-  'Books & Supplies': 'var(--series-5)',
-  'Entertainment': 'var(--series-6)',
-  'Health': 'var(--series-7)',
-  'Savings': 'var(--series-8)',
-  'Other': 'var(--series-other)',
-};
-
-const formatAmount = (amount) => `K${Number(amount).toFixed(2)}`;
+import { CATEGORY_COLORS } from '../lib/categories';
+import { formatAmount } from '../lib/format';
 
 export default function CategoryBreakdown({ data }) {
   if (!data.length) {

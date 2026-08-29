@@ -1,14 +1,8 @@
 import { useEffect, useState } from 'react';
 import * as budgetsApi from '../api/budgets';
-import { BUDGET_CATEGORIES } from '../api/budgets';
+import { BUDGET_CATEGORIES } from '../lib/categories';
 import BudgetProgress from '../components/BudgetProgress';
-
-const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
-const formatAmount = (amount) => `K${Number(amount).toFixed(2)}`;
+import { formatAmount, MONTH_NAMES, shiftMonth } from '../lib/format';
 
 export default function BudgetsPage() {
   const [cursor, setCursor] = useState(() => {
@@ -39,16 +33,6 @@ export default function BudgetsPage() {
 
   useEffect(() => { load(); }, [cursor]);
 
-  const shiftMonth = (delta) => {
-    setCursor(({ year, month }) => {
-      let m = month + delta;
-      let y = year;
-      if (m > 12) { m = 1; y += 1; }
-      if (m < 1) { m = 12; y -= 1; }
-      return { year: y, month: m };
-    });
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -69,6 +53,19 @@ export default function BudgetsPage() {
     }
   };
 
+  const handleCopyPrevious = async () => {
+    setError('');
+    try {
+      const result = await budgetsApi.copyPreviousBudgets(cursor.year, cursor.month);
+      if (result.copied === 0) {
+        setError('No new budgets to copy — last month was empty or this month already has those categories.');
+      }
+      await load();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not copy last month');
+    }
+  };
+
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this budget?')) return;
     await budgetsApi.deleteBudget(id);
@@ -77,17 +74,26 @@ export default function BudgetsPage() {
 
   return (
     <div className="page">
-      <div className="card-header">
-        <h1>Budgets</h1>
+      <div className="page-header">
+        <div>
+          <p className="eyebrow">Limits</p>
+          <h1>Budgets</h1>
+          <p>Set an overall cap or per-category limits for {MONTH_NAMES[cursor.month - 1]} {cursor.year}.</p>
+        </div>
         <div className="date-nav">
-          <button className="secondary" onClick={() => shiftMonth(-1)}>‹</button>
+          <button className="secondary" onClick={() => setCursor((c) => shiftMonth(c, -1))} aria-label="Previous month">‹</button>
           <span>{MONTH_NAMES[cursor.month - 1]} {cursor.year}</span>
-          <button className="secondary" onClick={() => shiftMonth(1)}>›</button>
+          <button className="secondary" onClick={() => setCursor((c) => shiftMonth(c, 1))} aria-label="Next month">›</button>
         </div>
       </div>
 
       <div className="card">
-        <h2>Set a budget</h2>
+        <div className="card-header">
+          <h2>Set a budget</h2>
+          <button className="secondary" type="button" onClick={handleCopyPrevious}>
+            Copy last month
+          </button>
+        </div>
         {error && <div className="form-error">{error}</div>}
         <form className="budget-form" onSubmit={handleSubmit}>
           <label>

@@ -1,4 +1,4 @@
-const formatAmount = (amount) => `K${Number(amount).toFixed(2)}`;
+import { formatAmount } from '../lib/format';
 
 const statusFor = (percent) => {
   if (percent > 100) return { tone: 'critical', label: 'Over budget' };
