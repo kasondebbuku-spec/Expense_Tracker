@@ -1,6 +1,12 @@
 const budgetModel = require('../models/budgetModel');
 const reportService = require('./reportService');
 const { AppError } = require('../middleware/errorHandler');
+const { OVERALL_BUDGET } = require('../constants/categories');
+
+const previousMonth = (year, month) => {
+  if (month === 1) return { year: year - 1, month: 12 };
+  return { year, month: month - 1 };
+};
 
 const buildStatus = (budget, spent) => {
   if (budget == null) {
@@ -34,6 +40,18 @@ const budgetService = {
     return budget;
   },
 
+  async copyPreviousMonth(user_id, year, month) {
+    const from = previousMonth(year, month);
+    const { rows } = await budgetModel.copyFromMonth(
+      user_id, from.year, from.month, year, month
+    );
+    return {
+      copied: rows.length,
+      from,
+      budgets: rows,
+    };
+  },
+
   async getBudgetStatus(user_id, year, month) {
     const [summary, { rows: budgets }] = await Promise.all([
       reportService.getMonthlySummary(user_id, year, month),
@@ -44,14 +62,14 @@ const budgetService = {
       summary.by_category.map((row) => [row.category, Number(row.total)])
     );
 
-    const overallBudget = budgets.find((b) => b.category === 'Overall');
+    const overallBudget = budgets.find((b) => b.category === OVERALL_BUDGET);
     const overall = overallBudget
       ? buildStatus(Number(overallBudget.amount), Number(summary.total))
       : null;
 
     const categoryBudgets = new Map(
       budgets
-        .filter((b) => b.category !== 'Overall')
+        .filter((b) => b.category !== OVERALL_BUDGET)
         .map((b) => [b.category, Number(b.amount)])
     );
 

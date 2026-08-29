@@ -1,21 +1,18 @@
 const reportService = require('../services/reportService');
+const { asyncHandler } = require('../middleware/asyncHandler');
 
 const reportController = {
-  async weekly(req, res, next) {
-    try {
-      const summary = await reportService.getWeeklySummary(req.user.user_id, req.query.date);
-      res.json({ success: true, data: summary });
-    } catch (err) { next(err); }
-  },
+  weekly: asyncHandler(async (req, res) => {
+    const summary = await reportService.getWeeklySummary(req.user.user_id, req.query.date);
+    res.json({ success: true, data: summary });
+  }),
 
-  async monthly(req, res, next) {
-    try {
-      const summary = await reportService.getMonthlySummary(
-        req.user.user_id, req.query.year, req.query.month
-      );
-      res.json({ success: true, data: summary });
-    } catch (err) { next(err); }
-  },
+  monthly: asyncHandler(async (req, res) => {
+    const summary = await reportService.getMonthlySummary(
+      req.user.user_id, req.query.year, req.query.month
+    );
+    res.json({ success: true, data: summary });
+  }),
 };
 
 module.exports = reportController;

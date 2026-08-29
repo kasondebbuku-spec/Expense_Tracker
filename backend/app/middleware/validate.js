@@ -1,23 +1,25 @@
 const { AppError } = require('./errorHandler');
 
-const validate = (schema) => (req, _res, next) => {
-  const { error, value } = schema.validate(req.body, { abortEarly: false });
+const runSchema = (schema, payload, assign) => (req, _res, next) => {
+  const { error, value } = schema.validate(payload(req), {
+    abortEarly: false,
+    stripUnknown: true,
+  });
   if (error) {
     const message = error.details.map((d) => d.message).join('; ');
     return next(new AppError(message, 400));
   }
-  req.body = value;
+  assign(req, value);
   next();
 };
 
-const validateQuery = (schema) => (req, _res, next) => {
-  const { error, value } = schema.validate(req.query, { abortEarly: false });
-  if (error) {
-    const message = error.details.map((d) => d.message).join('; ');
-    return next(new AppError(message, 400));
-  }
-  req.query = value;
-  next();
-};
+const validate = (schema) =>
+  runSchema(schema, (req) => req.body, (req, value) => { req.body = value; });
 
-module.exports = { validate, validateQuery };
+const validateQuery = (schema) =>
+  runSchema(schema, (req) => req.query, (req, value) => { req.query = value; });
+
+const validateParams = (schema) =>
+  runSchema(schema, (req) => req.params, (req, value) => { req.params = value; });
+
+module.exports = { validate, validateQuery, validateParams };

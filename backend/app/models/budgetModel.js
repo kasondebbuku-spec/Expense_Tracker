@@ -24,6 +24,17 @@ const budgetModel = {
       [user_id, year, month]
     ),
 
+  copyFromMonth: (user_id, fromYear, fromMonth, toYear, toMonth) =>
+    pool.query(
+      `INSERT INTO budgets (user_id, category, year, month, amount)
+       SELECT user_id, category, $4, $5, amount
+       FROM budgets
+       WHERE user_id = $1 AND year = $2 AND month = $3
+       ON CONFLICT (user_id, category, year, month) DO NOTHING
+       RETURNING *`,
+      [user_id, fromYear, fromMonth, toYear, toMonth]
+    ),
+
   remove: (budget_id) =>
     pool.query(
       `DELETE FROM budgets WHERE budget_id = $1 RETURNING *`,

@@ -1,5 +1,29 @@
 const pool = require('../../config/db');
 
+const buildFilters = (user_id, { from, to, category, q } = {}) => {
+  const conditions = ['user_id = $1'];
+  const params = [user_id];
+
+  if (from) {
+    params.push(from);
+    conditions.push(`expense_date >= $${params.length}`);
+  }
+  if (to) {
+    params.push(to);
+    conditions.push(`expense_date <= $${params.length}`);
+  }
+  if (category) {
+    params.push(category);
+    conditions.push(`category = $${params.length}`);
+  }
+  if (q) {
+    params.push(`%${q}%`);
+    conditions.push(`description ILIKE $${params.length}`);
+  }
+
+  return { where: conditions.join(' AND '), params };
+};
+
 const expenseModel = {
   insert: ({ user_id, amount, category, description, expense_date }) =>
     pool.query(
@@ -15,29 +39,25 @@ const expenseModel = {
       [expense_id]
     ),
 
-  findByUser: (user_id, { from, to, category } = {}) => {
-    const conditions = ['user_id = $1'];
-    const params = [user_id];
+  findByUser: async (user_id, filters = {}) => {
+    const { page = 1, limit = 100 } = filters;
+    const { where, params } = buildFilters(user_id, filters);
+    const offset = (page - 1) * limit;
 
-    if (from) {
-      params.push(from);
-      conditions.push(`expense_date >= $${params.length}`);
-    }
-    if (to) {
-      params.push(to);
-      conditions.push(`expense_date <= $${params.length}`);
-    }
-    if (category) {
-      params.push(category);
-      conditions.push(`category = $${params.length}`);
-    }
-
-    return pool.query(
-      `SELECT * FROM expenses
-       WHERE ${conditions.join(' AND ')}
-       ORDER BY expense_date DESC, created_at DESC`,
+    const countResult = await pool.query(
+      `SELECT COUNT(*)::int AS total FROM expenses WHERE ${where}`,
       params
     );
+
+    const dataResult = await pool.query(
+      `SELECT * FROM expenses
+       WHERE ${where}
+       ORDER BY expense_date DESC, created_at DESC
+       LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset]
+    );
+
+    return { rows: dataResult.rows, total: countResult.rows[0].total };
   },
 
   update: (expense_id, fields) => {

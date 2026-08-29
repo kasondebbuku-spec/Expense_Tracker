@@ -1,35 +1,34 @@
 const budgetService = require('../services/budgetService');
+const { asyncHandler } = require('../middleware/asyncHandler');
 
 const budgetController = {
-  async set(req, res, next) {
-    try {
-      const budget = await budgetService.setBudget(req.user.user_id, req.body);
-      res.status(201).json({ success: true, data: budget });
-    } catch (err) { next(err); }
-  },
+  set: asyncHandler(async (req, res) => {
+    const budget = await budgetService.setBudget(req.user.user_id, req.body);
+    res.status(201).json({ success: true, data: budget });
+  }),
 
-  async list(req, res, next) {
-    try {
-      const { year, month } = req.query;
-      const budgets = await budgetService.listBudgets(req.user.user_id, year, month);
-      res.json({ success: true, data: budgets });
-    } catch (err) { next(err); }
-  },
+  list: asyncHandler(async (req, res) => {
+    const { year, month } = req.query;
+    const budgets = await budgetService.listBudgets(req.user.user_id, year, month);
+    res.json({ success: true, data: budgets });
+  }),
 
-  async status(req, res, next) {
-    try {
-      const { year, month } = req.query;
-      const status = await budgetService.getBudgetStatus(req.user.user_id, year, month);
-      res.json({ success: true, data: status });
-    } catch (err) { next(err); }
-  },
+  status: asyncHandler(async (req, res) => {
+    const { year, month } = req.query;
+    const status = await budgetService.getBudgetStatus(req.user.user_id, year, month);
+    res.json({ success: true, data: status });
+  }),
 
-  async remove(req, res, next) {
-    try {
-      await budgetService.deleteBudget(req.params.id, req.user.user_id);
-      res.json({ success: true, data: null });
-    } catch (err) { next(err); }
-  },
+  copyPrevious: asyncHandler(async (req, res) => {
+    const { year, month } = req.body;
+    const result = await budgetService.copyPreviousMonth(req.user.user_id, year, month);
+    res.status(201).json({ success: true, data: result });
+  }),
+
+  remove: asyncHandler(async (req, res) => {
+    await budgetService.deleteBudget(req.params.id, req.user.user_id);
+    res.json({ success: true, data: null });
+  }),
 };
 
 module.exports = budgetController;

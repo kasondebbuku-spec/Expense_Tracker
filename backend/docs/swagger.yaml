@@ -230,9 +230,16 @@ paths:
         '200':
           description: Current user
 
+  /api/meta/categories:
+    get:
+      summary: Canonical expense and budget category lists
+      responses:
+        '200':
+          description: Category lists
+
   /api/expenses:
     get:
-      summary: List expenses (filterable by from, to, category)
+      summary: List expenses (filterable, paginated)
       security:
         - bearerAuth: []
       parameters:
@@ -250,9 +257,25 @@ paths:
           name: category
           schema:
             type: string
+        - in: query
+          name: q
+          description: Case-insensitive search against description
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 100
+            maximum: 100
       responses:
         '200':
-          description: List of expenses
+          description: List of expenses plus pagination meta
     post:
       summary: Create an expense
       security:
@@ -268,6 +291,21 @@ paths:
           description: Expense created
 
   /api/expenses/{id}:
+    get:
+      summary: Get a single expense
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Expense
+        '404':
+          description: Not found
     put:
       summary: Update an expense
       security:
@@ -333,6 +371,29 @@ paths:
       responses:
         '200':
           description: Monthly summary
+
+  /api/budgets/copy-previous:
+    post:
+      summary: Copy last month's budgets into the given month (skips existing categories)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [year, month]
+              properties:
+                year:
+                  type: integer
+                  example: 2026
+                month:
+                  type: integer
+                  example: 8
+      responses:
+        '201':
+          description: Budgets copied
 
   /api/budgets:
     get:

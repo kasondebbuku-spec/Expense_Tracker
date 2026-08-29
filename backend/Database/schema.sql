@@ -17,6 +17,7 @@ CREATE TABLE expenses (
 );
 
 CREATE INDEX idx_expenses_user_date ON expenses(user_id, expense_date);
+CREATE INDEX idx_expenses_user_category ON expenses(user_id, category);
 
 CREATE TABLE budgets (
   budget_id  SERIAL PRIMARY KEY,
@@ -28,3 +29,5 @@ CREATE TABLE budgets (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE (user_id, category, year, month)
 );
+
+CREATE INDEX idx_budgets_user_period ON budgets(user_id, year, month);

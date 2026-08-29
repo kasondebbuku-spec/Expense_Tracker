@@ -6,6 +6,9 @@ require('dotenv').config();
 // Keep it as the raw 'YYYY-MM-DD' string Postgres already returns.
 types.setTypeParser(1082, (val) => val);
 
+// NUMERIC (OID 1700) arrives as a string. Coerce so API consumers get numbers.
+types.setTypeParser(1700, (val) => parseFloat(val));
+
 const pool = new Pool({
   host: process.env.DB_HOST,
   port: process.env.DB_PORT,

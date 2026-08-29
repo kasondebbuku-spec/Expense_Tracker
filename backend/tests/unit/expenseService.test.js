@@ -71,6 +71,34 @@ describe('expenseService.updateExpense', () => {
   });
 });
 
+describe('expenseService.getExpense', () => {
+  it('rejects when the expense belongs to a different user', async () => {
+    expenseModel.findById.mockResolvedValue({ rows: [expense({ user_id: 2 })] });
+
+    await expect(expenseService.getExpense(1, 1)).rejects.toMatchObject({ statusCode: 404 });
+  });
+
+  it('returns the expense when owned by the requesting user', async () => {
+    expenseModel.findById.mockResolvedValue({ rows: [expense()] });
+
+    const result = await expenseService.getExpense(1, 1);
+
+    expect(result).toEqual(expense());
+  });
+});
+
+describe('expenseService.listExpenses', () => {
+  it('returns items plus pagination meta', async () => {
+    expenseModel.findByUser.mockResolvedValue({ rows: [expense()], total: 1 });
+
+    const result = await expenseService.listExpenses(1, { page: 1, limit: 20 });
+
+    expect(expenseModel.findByUser).toHaveBeenCalledWith(1, { page: 1, limit: 20 });
+    expect(result.items).toEqual([expense()]);
+    expect(result.meta).toEqual({ total: 1, page: 1, limit: 20, pages: 1 });
+  });
+});
+
 describe('expenseService.deleteExpense', () => {
   it('rejects when the expense belongs to a different user', async () => {
     expenseModel.findById.mockResolvedValue({ rows: [expense({ user_id: 2 })] });

@@ -15,8 +15,22 @@ const expenseService = {
   },
 
   async listExpenses(user_id, filters) {
-    const { rows } = await expenseModel.findByUser(user_id, filters);
-    return rows;
+    const page = filters.page || 1;
+    const limit = filters.limit || 100;
+    const { rows, total } = await expenseModel.findByUser(user_id, filters);
+    return {
+      items: rows,
+      meta: {
+        total,
+        page,
+        limit,
+        pages: Math.max(1, Math.ceil(total / limit)),
+      },
+    };
+  },
+
+  async getExpense(expense_id, user_id) {
+    return getOwnedExpense(expense_id, user_id);
   },
 
   async updateExpense(expense_id, user_id, fields) {

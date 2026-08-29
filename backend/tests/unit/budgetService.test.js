@@ -60,6 +60,27 @@ describe('budgetService.deleteBudget', () => {
   });
 });
 
+describe('budgetService.copyPreviousMonth', () => {
+  it('copies budgets from the previous calendar month', async () => {
+    budgetModel.copyFromMonth.mockResolvedValue({ rows: [budget()] });
+
+    const result = await budgetService.copyPreviousMonth(1, 2026, 8);
+
+    expect(budgetModel.copyFromMonth).toHaveBeenCalledWith(1, 2026, 7, 2026, 8);
+    expect(result.copied).toBe(1);
+    expect(result.from).toEqual({ year: 2026, month: 7 });
+  });
+
+  it('wraps January back to December of the previous year', async () => {
+    budgetModel.copyFromMonth.mockResolvedValue({ rows: [] });
+
+    const result = await budgetService.copyPreviousMonth(1, 2026, 1);
+
+    expect(budgetModel.copyFromMonth).toHaveBeenCalledWith(1, 2025, 12, 2026, 1);
+    expect(result.copied).toBe(0);
+  });
+});
+
 describe('budgetService.getBudgetStatus', () => {
   const summary = (overrides = {}) => ({
     total: '30.00',
